@@ -1,0 +1,3 @@
+contrast,gene,log2FoldChange,padj
+KO_vs_WT,ENSG00000141510,1.25,0.0004
+KO_vs_WT,ENSG00000012048,-0.80,0.012

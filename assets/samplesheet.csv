@@ -1,0 +1,7 @@
+sample,fastq_1,fastq_2,condition,replicate,batch
+WT_1,data/WT_1_R1.fastq.gz,data/WT_1_R2.fastq.gz,WT,1,b1
+WT_2,data/WT_2_R1.fastq.gz,data/WT_2_R2.fastq.gz,WT,2,b2
+KO_1,data/KO_1_L1_R1.fastq.gz,data/KO_1_L1_R2.fastq.gz,KO,1,b1
+KO_1,data/KO_1_L2_R1.fastq.gz,data/KO_1_L2_R2.fastq.gz,KO,1,b1
+KO_2,data/KO_2_R1.fastq.gz,data/KO_2_R2.fastq.gz,KO,2,b2
+DRUG_1,data/DRUG_1_R1.fastq.gz,data/DRUG_1_R2.fastq.gz,DRUG,1,b1

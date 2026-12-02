@@ -1,0 +1,19 @@
+title: "nf-atacseq"
+report_comment: >
+  Bulk ATAC-seq QC summary: fastp, FastQC, Bowtie2, read filtering (chrM, MAPQ), Picard (duplicates, insert size), MACS3,
+  FRiP, TSS enrichment and deepTools fingerprint/TSS profile; DiffBind and ATAC/RNA-seq integration summaries are added by their modules.
+
+module_order:
+  - fastqc
+  - fastp
+  - bowtie2
+  - picard
+  - macs2
+  - deeptools
+
+extra_fn_clean_exts:
+  - ".filtered"
+  - ".final"
+  - ".bowtie2"
+  - ".fastp"
+  - ".peaks.featureCounts.txt"

@@ -1,0 +1,27 @@
+# Allowlist: ignore everything, then re-include only what the pipeline needs
+*
+!.gitignore
+!README.md
+!main.nf
+!nextflow.config
+!nextflow_schema.json
+
+!lib/
+!lib/**
+!bin/
+!bin/**
+!conf/
+!conf/**
+!modules/
+!modules/**
+!workflows/
+!workflows/**
+
+!assets/
+!assets/*.csv
+!assets/multiqc_config.yml
+!assets/test/
+!assets/test/**
+assets/test/rna/
+
+.DS_Store

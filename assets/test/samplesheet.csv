@@ -1,0 +1,7 @@
+sample,fastq_1,fastq_2,condition,replicate,batch
+control_1,assets/test/fastq/control_1_R1.fastq.gz,assets/test/fastq/control_1_R2.fastq.gz,control,1,b1
+control_2,assets/test/fastq/control_2_R1.fastq.gz,assets/test/fastq/control_2_R2.fastq.gz,control,2,b2
+control_3,assets/test/fastq/control_3_R1.fastq.gz,assets/test/fastq/control_3_R2.fastq.gz,control,3,b3
+treat_1,assets/test/fastq/treat_1_R1.fastq.gz,assets/test/fastq/treat_1_R2.fastq.gz,treat,1,b1
+treat_2,assets/test/fastq/treat_2_R1.fastq.gz,assets/test/fastq/treat_2_R2.fastq.gz,treat,2,b2
+treat_3,assets/test/fastq/treat_3_R1.fastq.gz,assets/test/fastq/treat_3_R2.fastq.gz,treat,3,b3

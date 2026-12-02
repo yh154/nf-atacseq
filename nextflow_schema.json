@@ -1,0 +1,428 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/<your-user>/nf-atacseq/main/nextflow_schema.json",
+    "title": "nf-atacseq pipeline parameters",
+    "description": "Bulk paired-end ATAC-seq: FASTQ to differential accessibility, motifs, footprinting and RNA-seq integration. Which of input / gfasta / gtf are needed depends on --modules, so none is marked required here; main.nf checks them.",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input / output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Samplesheet, output directory and which modules to run.",
+            "properties": {
+                "modules": {
+                    "type": "string",
+                    "description": "Modules to run: all, qc_peaks, diffbind, rnaseq, or a comma-separated list (e.g. diffbind,rnaseq). 'all' = qc_peaks + diffbind, plus rnaseq when --rnaseq_de is given. Modules that are not run read their inputs from --outdir.",
+                    "default": "all",
+                    "pattern": "^(all|(qc_peaks|diffbind|rnaseq)(,\\s*(qc_peaks|diffbind|rnaseq))*)$"
+                },
+                "input": {
+                    "type": "string",
+                    "description": "Paired-end samplesheet CSV: sample,fastq_1,fastq_2,condition,replicate[,batch]. Rows with the same sample are lanes and are concatenated.",
+                    "pattern": "^\\S+\\.csv$",
+                    "format": "file-path"
+                },
+                "outdir": {
+                    "type": "string",
+                    "description": "Output directory. Modules that are not run read the results of earlier modules from here.",
+                    "default": "results",
+                    "format": "directory-path"
+                }
+            }
+        },
+        "reference_options": {
+            "title": "Reference options",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "Genome, annotation and blacklist. References are always given explicitly (no iGenomes).",
+            "properties": {
+                "gfasta": {
+                    "type": "string",
+                    "description": "Genome FASTA (plain or .gz).",
+                    "format": "file-path"
+                },
+                "gtf": {
+                    "type": "string",
+                    "description": "Gene annotation GTF, required by every module. Must carry gene_id (Ensembl IDs expected) and gene_name; gene_biotype is optional. Contig names must match the FASTA.",
+                    "format": "file-path"
+                },
+                "genome": {
+                    "type": "string",
+                    "description": "Genome label only (GRCh38, hg19, mm10, ...): sets the MACS3 genome size and the species checks."
+                },
+                "effective_genome_size": {
+                    "type": [
+                        "string",
+                        "integer"
+                    ],
+                    "description": "MACS3 -g: a number, 'hs' or 'mm'. Derived from --genome when not set; required for other species."
+                },
+                "bowtie2_index": {
+                    "type": "string",
+                    "description": "Directory with a prebuilt Bowtie2 index. Built from --gfasta when not given.",
+                    "format": "directory-path"
+                },
+                "blacklist": {
+                    "type": "string",
+                    "description": "BED of regions to remove (optional, recommended). Contig names are renamed to the FASTA's when they differ (1 <-> chr1, M/MT/chrMT -> the mito contig).",
+                    "format": "file-path"
+                },
+                "mito_name": {
+                    "type": "string",
+                    "description": "Mitochondrial contig to remove. Auto-detected from the FASTA (chrM, chrMT, MT, M) when not set; checked against the FASTA when set."
+                }
+            }
+        },
+        "alignment_peak_calling_options": {
+            "title": "Alignment and peak calling",
+            "type": "object",
+            "fa_icon": "fas fa-align-left",
+            "description": "Read filtering, alignment and MACS3 settings.",
+            "properties": {
+                "min_mapq": {
+                    "type": "integer",
+                    "description": "Minimum MAPQ of a read.",
+                    "default": 30,
+                    "minimum": 0
+                },
+                "filter_multimappers": {
+                    "type": "boolean",
+                    "description": "Also drop reads carrying a Bowtie2 XS:i tag.",
+                    "default": true
+                },
+                "bowtie2_preset": {
+                    "type": "string",
+                    "description": "Bowtie2 preset. *-local presets use local mode (soft-clipping, faster); very-sensitive is end-to-end.",
+                    "default": "sensitive-local",
+                    "enum": [
+                        "sensitive-local",
+                        "very-sensitive-local",
+                        "sensitive",
+                        "very-sensitive"
+                    ]
+                },
+                "bowtie2_dovetail": {
+                    "type": "boolean",
+                    "description": "Bowtie2 --dovetail: treat pairs whose mates extend past each other as concordant.",
+                    "default": true
+                },
+                "skip_fastqc": {
+                    "type": "boolean",
+                    "description": "Skip FastQC (fastp already reports quality and adapters).",
+                    "default": false
+                },
+                "fastqc_reads": {
+                    "type": "integer",
+                    "description": "FastQC only the first N read pairs (0 = whole file).",
+                    "default": 10000000,
+                    "minimum": 0
+                },
+                "macs_qvalue": {
+                    "type": "number",
+                    "description": "MACS3 q-value cutoff.",
+                    "default": 0.01,
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                },
+                "bigwig_bin_size": {
+                    "type": "integer",
+                    "description": "bigWig bin size in bp.",
+                    "default": 10,
+                    "minimum": 1
+                }
+            }
+        },
+        "differential_accessibility_options": {
+            "title": "Differential accessibility (DiffBind)",
+            "type": "object",
+            "fa_icon": "fas fa-chart-line",
+            "description": "Consensus peaks and differential analysis.",
+            "properties": {
+                "contrast": {
+                    "type": "string",
+                    "description": "CSV name,factor,numerator,denominator. When absent, contrasts are built from the condition levels (a control-like level is the denominator).",
+                    "pattern": "^\\S+\\.csv$",
+                    "format": "file-path"
+                },
+                "diffbind_method": {
+                    "type": "string",
+                    "description": "DiffBind analysis method.",
+                    "default": "DESEQ2",
+                    "enum": [
+                        "DESEQ2",
+                        "EDGER"
+                    ]
+                },
+                "diffbind_fdr": {
+                    "type": "number",
+                    "description": "FDR cutoff for significant sites (also used by plots and enrichment).",
+                    "default": 0.05,
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                },
+                "diffbind_lfc": {
+                    "type": "number",
+                    "description": "Minimum |log2 fold change| for significant sites.",
+                    "default": 0,
+                    "minimum": 0
+                },
+                "diffbind_min_overlap": {
+                    "type": "integer",
+                    "description": "A consensus site needs a peak in at least this many samples.",
+                    "default": 2,
+                    "minimum": 1
+                },
+                "diffbind_summits": {
+                    "type": "integer",
+                    "description": "Re-centre counting windows on summits +/- N bp; 0 keeps the consensus boundaries.",
+                    "default": 100,
+                    "minimum": 0
+                },
+                "diffbind_norm": {
+                    "type": "string",
+                    "description": "DiffBind normalisation.",
+                    "default": "default",
+                    "enum": [
+                        "default",
+                        "background"
+                    ]
+                },
+                "diffbind_block": {
+                    "type": "string",
+                    "description": "'batch' uses the samplesheet batch column as a blocking factor (design ~ Factor + Condition).",
+                    "enum": [
+                        "batch"
+                    ]
+                }
+            }
+        },
+        "motif_footprint_annotation_options": {
+            "title": "Motifs, footprinting, enrichment and annotation",
+            "type": "object",
+            "fa_icon": "fas fa-project-diagram",
+            "description": "HOMER, TOBIAS, gene-set enrichment and ChIPseeker settings.",
+            "properties": {
+                "skip_motif": {
+                    "type": "boolean",
+                    "description": "Skip HOMER.",
+                    "default": false
+                },
+                "homer_size": {
+                    "type": "integer",
+                    "description": "HOMER window size.",
+                    "default": 200,
+                    "minimum": 1
+                },
+                "min_peaks_for_motif": {
+                    "type": "integer",
+                    "description": "Peak sets with fewer peaks are skipped by HOMER.",
+                    "default": 100,
+                    "minimum": 1
+                },
+                "skip_footprinting": {
+                    "type": "boolean",
+                    "description": "Skip TOBIAS footprinting.",
+                    "default": false
+                },
+                "motif_db": {
+                    "type": "string",
+                    "description": "JASPAR PFM/MEME motif file; required for BINDetect and footprint plots.",
+                    "format": "file-path"
+                },
+                "top_motifs": {
+                    "type": "integer",
+                    "description": "Motifs per direction in the HOMER dot plot.",
+                    "default": 15,
+                    "minimum": 1
+                },
+                "footprint_top_n": {
+                    "type": "integer",
+                    "description": "TFs per contrast in the aggregate footprint profiles.",
+                    "default": 12,
+                    "minimum": 1
+                },
+                "enrich_gmt": {
+                    "type": "string",
+                    "description": "GMT gene sets (any species); enables enrichment of genes linked to up / down peaks.",
+                    "format": "file-path"
+                },
+                "enrich_gene_id": {
+                    "type": "string",
+                    "description": "Annotated-table column that matches the GMT gene IDs.",
+                    "default": "gene_name",
+                    "enum": [
+                        "gene_name",
+                        "gene_id_nover"
+                    ]
+                },
+                "enrich_padj": {
+                    "type": "number",
+                    "description": "Adjusted p-value cutoff for enrichment.",
+                    "default": 0.05,
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                },
+                "min_genes_enrich": {
+                    "type": "integer",
+                    "description": "Minimum linked genes per direction to run enrichment.",
+                    "default": 10,
+                    "minimum": 1
+                },
+                "max_tss_distance": {
+                    "type": "integer",
+                    "description": "Maximum peak-to-TSS distance (bp) for linking a peak to a gene.",
+                    "default": 50000,
+                    "minimum": 0
+                },
+                "anno_tss_region": {
+                    "type": "string",
+                    "description": "ChIPseeker promoter window 'upstream,downstream' of the TSS.",
+                    "default": "-3000,0",
+                    "pattern": "^-?\\d+,-?\\d+$"
+                }
+            }
+        },
+        "rnaseq_integration_options": {
+            "title": "RNA-seq integration",
+            "type": "object",
+            "fa_icon": "fas fa-exchange-alt",
+            "description": "ATAC vs RNA-seq comparison on the ATAC consensus peaks (module rnaseq).",
+            "properties": {
+                "rnaseq_de": {
+                    "type": "string",
+                    "description": "RNA-seq DE table(s), one per contrast: a CSV, a folder of CSVs, a glob, or a comma-separated list. Each needs gene (or gene_id), log2FoldChange, padj and optionally contrast; without a contrast column the file name must contain the contrast name. Enables module rnaseq."
+                },
+                "rnaseq_genome": {
+                    "type": "string",
+                    "description": "Build/annotation of the RNA-seq data, e.g. GRCh38_ensembl110. Defaults to the ATAC-seq genome."
+                },
+                "rnaseq_id_type": {
+                    "type": "string",
+                    "description": "ID type of the gene column.",
+                    "default": "ensembl",
+                    "enum": [
+                        "ensembl",
+                        "symbol"
+                    ]
+                },
+                "rnaseq_padj": {
+                    "type": "number",
+                    "description": "RNA-seq significance cutoff.",
+                    "default": 0.05,
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                },
+                "min_gene_overlap": {
+                    "type": "number",
+                    "description": "Minimum fraction of RNA genes found in the ATAC annotation before the run fails.",
+                    "default": 0.7,
+                    "minimum": 0,
+                    "maximum": 1
+                },
+                "diffbind_dir": {
+                    "type": "string",
+                    "description": "Module rnaseq on its own: directory with the annotated DiffBind tables and consensus.bed of an earlier run. Defaults to <outdir>/diffbind.",
+                    "format": "directory-path"
+                }
+            }
+        },
+        "resource_options": {
+            "title": "Resources and Slurm",
+            "type": "object",
+            "fa_icon": "fas fa-server",
+            "description": "Resource ceilings and Slurm settings (use with -profile slurm).",
+            "properties": {
+                "max_cpus": {
+                    "type": "integer",
+                    "description": "Maximum CPUs for any process.",
+                    "default": 32,
+                    "minimum": 1
+                },
+                "max_memory": {
+                    "type": "string",
+                    "description": "Maximum memory for any process.",
+                    "default": "128.GB",
+                    "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$"
+                },
+                "max_time": {
+                    "type": "string",
+                    "description": "Maximum time for any process.",
+                    "default": "72.h",
+                    "pattern": "^(\\d+\\.?\\s*(s|m|h|d|day)\\s*)+$"
+                },
+                "queue": {
+                    "type": "string",
+                    "description": "Slurm partition."
+                },
+                "cluster_options": {
+                    "type": "string",
+                    "description": "Extra sbatch flags, e.g. '--account=myacct --qos=normal'."
+                },
+                "queue_size": {
+                    "type": "integer",
+                    "description": "Maximum jobs queued or running at once.",
+                    "default": 200,
+                    "minimum": 1
+                },
+                "array_size": {
+                    "type": "integer",
+                    "description": "Tasks per Slurm job array for the short per-sample steps (FASTQC, FRIP); 0 disables arrays.",
+                    "default": 20,
+                    "minimum": 0
+                },
+                "scratch": {
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
+                    "description": "Run ALIGN_FILTER / MARKDUP in node-local $TMPDIR (true) or in the given directory, to keep sort temp I/O off the shared filesystem.",
+                    "default": false
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "description": "How results are published. 'link' (hard links, default with -profile slurm) avoids duplicating BAMs when work/ and --outdir share a filesystem.",
+                    "default": "copy",
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ]
+                },
+                "multiqc_config": {
+                    "type": "string",
+                    "description": "MultiQC config file.",
+                    "default": "${projectDir}/assets/multiqc_config.yml",
+                    "hidden": true,
+                    "format": "file-path"
+                }
+            }
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "#/$defs/input_output_options"
+        },
+        {
+            "$ref": "#/$defs/reference_options"
+        },
+        {
+            "$ref": "#/$defs/alignment_peak_calling_options"
+        },
+        {
+            "$ref": "#/$defs/differential_accessibility_options"
+        },
+        {
+            "$ref": "#/$defs/motif_footprint_annotation_options"
+        },
+        {
+            "$ref": "#/$defs/rnaseq_integration_options"
+        },
+        {
+            "$ref": "#/$defs/resource_options"
+        }
+    ]
+}

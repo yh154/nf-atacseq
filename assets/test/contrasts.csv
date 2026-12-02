@@ -1,0 +1,3 @@
+name,factor,numerator,denominator
+control_vs_treat,condition,control,treat
+drug_vs_control,condition,drug,control
