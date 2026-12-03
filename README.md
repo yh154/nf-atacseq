@@ -279,7 +279,7 @@ peaks/                         <sample>_peaks.narrowPeak, _summits.bed, MACS3 lo
 diffbind/                      consensus.bed/.saf, consensus_sites.tsv, consensus.annotated.csv, annotation pie / TSS-distance plots,
                                DBA.rds, consensus_normalized_counts.tsv, sample_counts_FRiP.csv, pca_all.pdf, correlation_heatmap.pdf,
                                contrasts_used.csv, run_info.csv, sessionInfo.txt, dropped_conditions.txt (if any)
-diffbind/<contrast>/           diffbind_results(.annotated).tsv, up/down/tested .bed, .ma / .volcano / .pca / .heatmap PDFs,
+diffbind/<contrast>/           diffbind_results.annotated.csv, up/down/tested .bed, .ma / .volcano / .pca / .heatmap PDFs,
                                annotation summary, clusterProfiler_ORA/ (with --enrich_gmt)
 motifs/                        HOMER results per set and motif dot-plot tables
 footprinting/                  atacorrect/ (corrected bigWigs), scores/, bindetect/<contrast>/, profiles/<contrast>/
@@ -318,7 +318,7 @@ nextflow run . -profile test,docker --input assets/test/samplesheet_single_rep.c
 RNA integration: the synthetic RNA-seq tables are not kept in the repo. After a plain test run, build them from its DiffBind output:
 
 ```bash
-python3 assets/test/make_rna_test.py results/diffbind/treat_vs_control/treat_vs_control.diffbind_results.annotated.tsv
+python3 assets/test/make_rna_test.py results/diffbind/treat_vs_control/treat_vs_control.diffbind_results.annotated.csv
 ```
 
 This writes `assets/test/rna/{rna_ok,rna_symbol,rna_mouse,rna_unrelated}.csv`. Then run module 3 on its own, or add `--rnaseq_de` to the plain run (with `-resume`):

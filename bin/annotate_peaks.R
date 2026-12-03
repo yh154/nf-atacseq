@@ -4,7 +4,7 @@
 # --gtf <gtf[.gz]>  [--txdb <txdb.sqlite>]  --inputs a.bed,b.diffbind_results.tsv,...  [--tss_region -3000,0]
 # --tss_region: promoter window upstream,downstream of the TSS (default -3000,0 as in the DiffBind reference pipeline).
 # Input: BED (no header; col4 = id if present) or TSV with a header containing Chr/Start/End (1-based start).
-# Output (<input stem>.annotated.tsv): input columns + gene_id, gene_id_nover (Ensembl version stripped = primary key),
+# Output (<input stem>.annotated.csv): input columns + gene_id, gene_id_nover (Ensembl version stripped = primary key),
 #   gene_name, gene_biotype, distanceToTSS, annotation, gene_strand, plus the raw ChIPseeker gene fields
 #   geneChr, geneStart, geneEnd, geneLength, transcriptId and gene_description (GTF 'description' attribute, NA if absent).
 
@@ -128,9 +128,9 @@ for (f in inputs) {
     if (all(is.na(out$gene_name)))
       banner(paste0("NO GENE NAMES for ", f, ": the GTF lacks gene_name / gene_symbol for the linked genes."))
     if (all(is.na(out$gene_description)))
-      message("Note: ", f, " has no gene descriptions (GTF 'description' attribute absent); GENENAME will be NA.")
+      message("Note: ", f, " has no gene descriptions (GTF 'description' attribute absent); gene_description will be NA.")
   }
-  of <- sub("\\.(tsv|bed)$", ".annotated.tsv", basename(f))
-  write.table(out, of, sep = "\t", quote = FALSE, row.names = FALSE)
+  of <- sub("\\.(tsv|bed)$", ".annotated.csv", basename(f))
+  write.csv(out, of, row.names = FALSE)
   message("Wrote ", of, " (", nrow(out), " peaks)")
 }

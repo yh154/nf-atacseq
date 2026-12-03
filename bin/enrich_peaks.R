@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Functional enrichment of genes linked to differential peaks (over-representation, clusterProfiler::enricher).
 #
-# enrich_peaks.R --input <contrast.diffbind_results.annotated.tsv> --contrast <name> --gmt <gene sets.gmt>
+# enrich_peaks.R --input <contrast.diffbind_results.annotated.csv> --contrast <name> --gmt <gene sets.gmt>
 #                [--id_col gene_name] [--fdr 0.05] [--lfc 0] [--max_dist 50000]
 #                [--padj 0.05] [--min_genes 10] [--top 12] [--outdir .]
 #
@@ -23,7 +23,7 @@ parse_args <- function(argv) {
 }
 a <- parse_args(commandArgs(trailingOnly = TRUE))
 if (is.null(a$input) || is.null(a$contrast) || is.null(a$gmt)) {
-  stop("Usage: enrich_peaks.R --input <annotated.tsv> --contrast <name> --gmt <file.gmt>")
+  stop("Usage: enrich_peaks.R --input <annotated.csv> --contrast <name> --gmt <file.gmt>")
 }
 num <- function(x, default) if (is.null(x)) default else as.numeric(x)
 id_col     <- if (is.null(a$id_col)) "gene_name" else a$id_col
@@ -37,7 +37,7 @@ outdir     <- if (is.null(a$outdir)) "." else a$outdir
 cname      <- a$contrast
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
-d <- read.delim(a$input, check.names = FALSE, stringsAsFactors = FALSE, quote = "")
+d <- read.csv(a$input, check.names = FALSE, stringsAsFactors = FALSE)
 need <- c("FDR", "Fold", "distanceToTSS", id_col)
 if (!all(need %in% names(d))) stop("Input is missing column(s): ", paste(setdiff(need, names(d)), collapse = ", "))
 

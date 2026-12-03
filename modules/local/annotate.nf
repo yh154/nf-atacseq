@@ -52,7 +52,7 @@ process ANNOTATE_PEAKS {
     path txdb
 
     output:
-    path "*.annotated.tsv", emit: annotated
+    path "*.annotated.csv", emit: annotated
 
     script:
     def files = (inputs instanceof Collection ? inputs : [inputs]).collect { it.name }.join(',')

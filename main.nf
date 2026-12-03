@@ -184,8 +184,8 @@ workflow {
             }
             if (info.exists()) { atac_genome = info.splitCsv(header: true, strip: true, quote: '"')[0].genome ?: atac_genome }
             ch_annotated = Channel
-                .fromPath("${dir}/*/*.diffbind_results.annotated.tsv", checkIfExists: true)
-                .map { f -> [ f.name - '.diffbind_results.annotated.tsv', f ] }
+                .fromPath("${dir}/*/*.diffbind_results.annotated.csv", checkIfExists: true)
+                .map { f -> [ f.name - '.diffbind_results.annotated.csv', f ] }
             // the ATAC consensus peak list of that run: only its sites are integrated
             ch_consensus = Channel.value(file("${dir}/consensus.bed", checkIfExists: true))
             if (params.contrast) {

@@ -57,7 +57,7 @@ write_diag <- function() {
 }
 
 # ---------------------------------------------------------------- inputs
-atac <- read.delim(a$atac, check.names = FALSE, stringsAsFactors = FALSE)
+atac <- read.csv(a$atac, check.names = FALSE, stringsAsFactors = FALSE)
 need_atac <- c("Chr", "Start", "End", "Fold", "FDR", "gene_id_nover", "gene_name", "distanceToTSS")
 if (length(setdiff(need_atac, names(atac)))) stop("ATAC table lacks column(s): ", paste(setdiff(need_atac, names(atac)), collapse = ", "))
 

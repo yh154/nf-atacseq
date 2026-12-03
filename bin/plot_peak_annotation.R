@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Peak annotation figures from an annotated peak table (output of annotate_peaks.R).
 #
-# plot_peak_annotation.R --input <x.annotated.tsv> --label <name> [--mode consensus|diff]
+# plot_peak_annotation.R --input <x.annotated.csv> --label <name> [--mode consensus|diff]
 #                        [--fdr 0.05] [--lfc 0] [--max_dist 50000] [--outdir .]
 #
 # mode consensus: one group, "all peaks".
@@ -16,7 +16,7 @@ parse_args <- function(argv) {
   out
 }
 a <- parse_args(commandArgs(trailingOnly = TRUE))
-if (is.null(a$input) || is.null(a$label)) stop("Usage: plot_peak_annotation.R --input <annotated.tsv> --label <name>")
+if (is.null(a$input) || is.null(a$label)) stop("Usage: plot_peak_annotation.R --input <annotated.csv> --label <name>")
 mode     <- if (is.null(a$mode)) "consensus" else a$mode
 fdr      <- if (is.null(a$fdr)) 0.05 else as.numeric(a$fdr)
 lfc      <- if (is.null(a$lfc)) 0 else as.numeric(a$lfc)
@@ -25,7 +25,7 @@ outdir   <- if (is.null(a$outdir)) "." else a$outdir
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
 # quote = "" : annotation strings contain apostrophes ("5' UTR")
-d <- read.delim(a$input, check.names = FALSE, stringsAsFactors = FALSE, quote = "")
+d <- read.csv(a$input, check.names = FALSE, stringsAsFactors = FALSE)
 need <- c("annotation", "distanceToTSS")
 if (!all(need %in% names(d))) stop("Input must contain columns: ", paste(need, collapse = ", "))
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Synthetic RNA-seq DE tables for testing the RNA-seq integration (run from the project root after a DiffBind run).
-Usage: python3 assets/test/make_rna_test.py hpc_results_test/diffbind/treat_vs_control/treat_vs_control.diffbind_results.annotated.tsv
+Usage: python3 assets/test/make_rna_test.py hpc_results_test/diffbind/treat_vs_control/treat_vs_control.diffbind_results.annotated.csv
 Writes assets/test/rna/{rna_ok,rna_symbol,rna_mouse,rna_unrelated}.csv for contrast treat_vs_control."""
 import csv, os, random, re, sys
 random.seed(1)
 contrast = "treat_vs_control"
 best = {}                                   # gene_id_nover -> (FDR, Fold, symbol)
-for r in csv.DictReader(open(sys.argv[1]), delimiter="\t"):
+for r in csv.DictReader(open(sys.argv[1])):
     g = r["gene_id_nover"]
     if g and (g not in best or float(r["FDR"]) < best[g][0]):
         best[g] = (float(r["FDR"]), float(r["Fold"]), r["gene_name"])

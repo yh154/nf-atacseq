@@ -11,7 +11,7 @@ include { INTEGRATE_RNASEQ } from '../modules/local/rnaseq'
 workflow RNASEQ_MODULE {
 
     take:
-    ch_annotated    // [ contrast, annotated DiffBind TSV ]
+    ch_annotated    // [ contrast, annotated DiffBind CSV ]
     ch_consensus    // value: diffbind/consensus.bed, the ATAC consensus peak list (only these sites are integrated)
     ch_gtf          // value
     atac_genome     // string label of the genome used for the ATAC-seq

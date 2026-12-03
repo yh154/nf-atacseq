@@ -51,7 +51,7 @@ workflow DIFFBIND_MODULE {
 
     ch_annotated = ANNOTATE_PEAKS.out.annotated
         .flatten()
-        .map { f -> [ f.name - '.diffbind_results.annotated.tsv', f ] }
+        .map { f -> [ f.name - '.diffbind_results.annotated.csv', f ] }
 
     ch_site_annot = ch_annotated.map { _contrast, f -> f }.first()
     FORMAT_CONSENSUS(ch_site_annot, DIFFBIND.out.sites)
@@ -104,7 +104,7 @@ workflow DIFFBIND_MODULE {
     }
 
     emit:
-    annotated = ch_annotated      // [ contrast, annotated.tsv ]
+    annotated = ch_annotated      // [ contrast, annotated.csv ]
     consensus = DIFFBIND.out.consensus.first()   // value: consensus.bed
     plots     = ch_plots
     mqc       = DIFFBIND.out.mqc

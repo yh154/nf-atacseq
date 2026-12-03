@@ -1,14 +1,14 @@
 #!/usr/bin/env Rscript
 # Final consensus table in the layout of diffbind_consensus_sites_example.csv (CSV).
 #
-# format_consensus.R --annotated <annotated.tsv from annotate_peaks.R> --sites <consensus_sites.tsv> --out <file>
+# format_consensus.R --annotated <annotated.csv from annotate_peaks.R> --sites <consensus_sites.tsv> --out <file>
 # --annotated is a DiffBind result table annotated by ANNOTATE_PEAKS (the same sites as --sites).
 # Columns: chr start end width | log2Conc_mean_* log2FC_* pvalue FDR | normCount_<sample> | called_<sample> | n_called |
 #          annotation geneChr geneStart geneEnd geneLength geneStrand(1 = +, 2 = -) geneId transcriptId distanceToTSS
-#          ENSEMBL SYMBOL GENENAME
+#          ENSEMBL SYMBOL
 # --sites comes from diffbind.R (statistics, normalised counts, called flags). start is 1-based (DiffBind convention).
 # Rows follow --sites order.
-# ENSEMBL = Ensembl id without version, SYMBOL = gene_name, GENENAME = GTF 'description' attribute (NA if the GTF has none).
+# ENSEMBL = Ensembl id without version, SYMBOL = gene_name.
 
 parse_args <- function(argv) {
   out <- list(); i <- 1
@@ -16,18 +16,18 @@ parse_args <- function(argv) {
   out
 }
 a <- parse_args(commandArgs(trailingOnly = TRUE))
-if (is.null(a$annotated) || is.null(a$out) || is.null(a$sites)) stop("Usage: format_consensus.R --annotated <tsv> --out <file> --sites <tsv>")
+if (is.null(a$annotated) || is.null(a$out) || is.null(a$sites)) stop("Usage: format_consensus.R --annotated <csv> --out <file> --sites <tsv>")
 
-ann <- read.delim(a$annotated, check.names = FALSE, stringsAsFactors = FALSE, quote = "", na.strings = "NA")
+ann <- read.csv(a$annotated, check.names = FALSE, stringsAsFactors = FALSE, na.strings = "NA")
 need <- c("Chr", "Start", "End", "annotation", "geneChr", "geneStart", "geneEnd", "geneLength", "gene_strand",
-          "gene_id", "transcriptId", "distanceToTSS", "gene_id_nover", "gene_name", "gene_description")
+          "gene_id", "transcriptId", "distanceToTSS", "gene_id_nover", "gene_name")
 if (length(miss <- setdiff(need, names(ann)))) stop("Annotated table lacks column(s): ", paste(miss, collapse = ", "))
 
 ann_out <- data.frame(annotation = ann$annotation, geneChr = ann$geneChr, geneStart = ann$geneStart,
                       geneEnd = ann$geneEnd, geneLength = ann$geneLength,
                       geneStrand = ifelse(ann$gene_strand == "+", 1L, 2L),
                       geneId = ann$gene_id, transcriptId = ann$transcriptId, distanceToTSS = ann$distanceToTSS,
-                      ENSEMBL = ann$gene_id_nover, SYMBOL = ann$gene_name, GENENAME = ann$gene_description,
+                      ENSEMBL = ann$gene_id_nover, SYMBOL = ann$gene_name,
                       stringsAsFactors = FALSE)
 ann_key <- paste(ann$Chr, ann$Start, ann$End, sep = ":")   # DiffBind-derived table: 1-based start
 if (anyDuplicated(ann_key)) stop("Duplicate sites in the annotated table")
