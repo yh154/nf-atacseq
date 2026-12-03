@@ -302,37 +302,6 @@ nextflow run . -preview -profile test      # dry run
 The full run is the smoke test from *Quick start*. **Expected:** `treat_vs_control` is generated automatically (control is the denominator), about 20
 DiffBind-significant peaks, and FRiP and TSS enrichment well above background. The data is synthetic, so motif and footprint results are not meaningful.
 
-<details>
-<summary>Further tests</summary>
-
-Enrichment wiring (lenient thresholds, plot check only): add `--enrich_gmt assets/test/gene_sets.gmt --min_genes_enrich 3 --enrich_padj 1`.
-
-Single replicate and `--contrast` (`drug` has one replicate and is dropped from DiffBind, `drug_vs_control` is skipped, and `control_vs_treat`
-gives the sign-flipped result of `treat_vs_control`):
-
-```bash
-nextflow run . -profile test,docker --input assets/test/samplesheet_single_rep.csv \
-  --contrast assets/test/contrasts.csv --min_peaks_for_motif 5 --outdir results_test2 -resume
-```
-
-RNA integration: the synthetic RNA-seq tables are not kept in the repo. After a plain test run, build them from its DiffBind output:
-
-```bash
-python3 assets/test/make_rna_test.py results/diffbind/treat_vs_control/treat_vs_control.diffbind_results.annotated.csv
-```
-
-This writes `assets/test/rna/{rna_ok,rna_symbol,rna_mouse,rna_unrelated}.csv`. Then run module 3 on its own, or add `--rnaseq_de` to the plain run (with `-resume`):
-
-```bash
-nextflow run . -profile test,docker --modules rnaseq --outdir results_test \
-  --rnaseq_de assets/test/rna/rna_ok.csv --gtf assets/test/genes.gtf
-```
-
-`rna_ok` and `rna_symbol` (use `--rnaseq_id_type symbol`) join all genes with identical results; `rna_mouse` fails the species check and
-`rna_unrelated` fails `--min_gene_overlap`.
-
-</details>
-
 ## Credits
 
 Built on [fastp](https://github.com/OpenGene/fastp), [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/),
