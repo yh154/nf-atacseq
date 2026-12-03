@@ -299,9 +299,6 @@ bigWigs load directly in IGV; no genome-browser figure is produced.
 nextflow run . -preview -profile test      # dry run
 ```
 
-The full run is the smoke test from *Quick start*. **Expected:** `treat_vs_control` is generated automatically (control is the denominator), about 20
-DiffBind-significant peaks, and FRiP and TSS enrichment well above background. The data is synthetic, so motif and footprint results are not meaningful.
-
 ## Credits
 
 Built on [fastp](https://github.com/OpenGene/fastp), [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/),
